@@ -1,0 +1,426 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
+
+:root {
+  /* Brand Colors - Vintage Editorial Newspaper Theme */
+  --primary-navy: #0F1635; /* Deep Brand Navy Ink */
+  --accent-gold: #FF3B00; /* Vibrant Brand Red-Orange */
+  --accent-gold-hover: #E03300; /* Brand Orange-Red Hover */
+  --accent-pastel-blue: #FAF5EB; /* Cream Paper */
+  --accent-pastel-gold: #F4EFEB; /* Secondary Parchment */
+
+  /* Neutral Colors */
+  --bg-light: #FAF6EE; /* Exquisite Newsprint Cream */
+  --bg-secondary: #F5EFEB; /* Weathered Paper */
+  --surface-light: rgba(250, 246, 238, 0.82);
+  --text-main: #2A2A2A; /* Slate Carbon Ink */
+  --text-heading: #0F1635; /* Deep Brand Navy Ink */
+  --text-muted: #5E5A52; /* Weathered Typographic Ink */
+  --border-color: rgba(15, 22, 53, 0.12); /* Navy-tinted Double Thin Border Ink */
+
+  /* Spacing */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 2rem;
+  --spacing-lg: 4rem;
+  --spacing-xl: 8rem;
+
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  
+  /* Transitions */
+  --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset and base styles */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2.5rem;
+    --spacing-xl: 4.5rem;
+  }
+  html {
+    font-size: 14px;
+  }
+}
+
+body {
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Warm sepia paper background with a radial fade */
+.pristine-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 50%, #FDFBF7 0%, #FAF5EB 60%, #F2ECDC 100%);
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Pronounced Grain Background over the colorful gradient */
+.subtle-grain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: -1; /* Placed behind content so text remains ultra-sharp and clean */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.18; /* Increased opacity for clear paper texture tactile look */
+}
+
+/* Ink Letterpress Text Effect (Stylized & Integrated) */
+.text-3d {
+  color: var(--text-heading);
+  text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.7), -0.5px -0.5px 1px rgba(0, 0, 0, 0.3);
+}
+
+.text-3d-gold {
+  color: var(--accent-gold);
+  text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.7), -0.5px -0.5px 1px rgba(163, 126, 44, 0.3);
+}
+
+/* The Digital Codex Spine (adapted to high-end vintage gold leather spine) */
+.holographic-spine {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(to bottom, var(--accent-gold), var(--primary-navy), var(--accent-gold));
+  box-shadow: 2px 0 15px rgba(163, 126, 44, 0.4);
+  z-index: 9999;
+}
+
+/* Vintage Editorial Layout Elements */
+.border-double-top {
+  border-top: 4px double var(--border-color);
+}
+
+.border-double-bottom {
+  border-bottom: 4px double var(--border-color);
+}
+
+.border-double-y {
+  border-top: 4px double var(--border-color);
+  border-bottom: 4px double var(--border-color);
+}
+
+.border-single-y {
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.news-divider {
+  border: 0;
+  height: 1px;
+  background-image: linear-gradient(to right, transparent, var(--border-color), transparent);
+  margin: var(--spacing-md) 0;
+}
+
+/* Vintage drop cap for the first paragraph of sections */
+.drop-cap::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 3.8rem;
+  line-height: 0.8;
+  padding-top: 6px;
+  padding-right: 10px;
+  padding-left: 3px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-shadow: 0.5px 0.5px 0px rgba(0,0,0,0.1);
+}
+
+.glass-panel {
+  background: rgba(243, 237, 227, 0.9); /* Vintage newsprint/parchment card tone */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 22, 53, 0.16); /* Fine ink line border */
+  box-shadow: 4px 4px 0px rgba(15, 22, 53, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: var(--transition-smooth);
+}
+
+.glass-panel:hover {
+  background: rgba(239, 232, 220, 0.94); /* Aged pulp paper shifts to slightly deeper tone on hover */
+  border-color: rgba(15, 22, 53, 0.25);
+  box-shadow: 6px 6px 0px rgba(15, 22, 53, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  color: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Utilities */
+.container {
+  width: 100%;
+  padding: 0 var(--spacing-sm);
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 var(--spacing-md);
+    max-width: 768px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 var(--spacing-lg);
+    max-width: 1024px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1280px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-navy);
+}
+
+.main-content {
+  padding-top: 70px;
+}
+
+@media (min-width: 1024px) {
+  .main-content {
+    padding-top: 154px;
+  }
+}
+
+/* Ancient Library background responsiveness */
+@media (max-width: 768px) {
+  .ancient-arch {
+    opacity: 0.15 !important; /* Make architectural arch design visible on mobile */
+  }
+  .ancient-column-left,
+  .ancient-column-right {
+    opacity: 0.12 !important; /* Make classical fluted columns visible on mobile sides */
+    width: 14% !important;
+  }
+}
+
+/* Vintage Paper Portrait Watermarks in AncientLibraryBackground */
+.library-watermark-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.library-watermark-wrapper {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.045; /* Soft background watermark look */
+  transition: opacity 0.5s ease;
+  user-select: none;
+  text-align: center;
+}
+
+.library-watermark-image {
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) sepia(0.3) contrast(1.1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.library-watermark-label {
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--primary-navy);
+  text-transform: uppercase;
+  border-top: 1.5px solid rgba(15, 22, 53, 0.25);
+  padding-top: 4px;
+  margin-top: 6px;
+  width: 90%;
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 4-Corner Balanced Positions */
+.watermark-pos-left-top {
+  top: 10%;
+  left: 3%;
+  width: 250px;
+}
+
+.watermark-pos-right-top {
+  top: 20%;
+  right: 3%;
+  width: 250px;
+}
+
+.watermark-pos-left-bottom {
+  top: 55%;
+  left: 3%;
+  width: 260px;
+}
+
+.watermark-pos-right-bottom {
+  top: 62%;
+  right: 3%;
+  width: 260px;
+}
+
+/* Make sure they scale down elegantly on intermediate screens and hide on mobile to maintain clean readability */
+@media (max-width: 1200px) {
+  .watermark-pos-left-top { width: 180px; top: 12%; }
+  .watermark-pos-right-top { width: 180px; top: 22%; }
+  .watermark-pos-left-bottom { width: 190px; top: 58%; }
+  .watermark-pos-right-bottom { width: 190px; top: 65%; }
+  .library-watermark-label {
+    font-size: 0.55rem;
+    letter-spacing: 1px;
+  }
+}
+
+@media (max-width: 768px) {
+  .library-watermark-wrapper {
+    opacity: 0.085 !important; /* Raised mobile opacity to make portraits beautiful and visible */
+  }
+  .watermark-pos-left-top { width: 110px; left: 1%; top: 8%; }
+  .watermark-pos-right-top { width: 110px; right: 1%; top: 22%; }
+  .watermark-pos-left-bottom { width: 115px; left: 1%; top: 52%; }
+  .watermark-pos-right-bottom { width: 115px; right: 1%; top: 68%; }
+  .library-watermark-label {
+    font-size: 0.45rem;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    padding-top: 2px;
+  }
+}
+
+/* Tactile Collage Stickers inspired by lolilaboureau.com */
+.tactile-sticker {
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  user-select: none;
+}
+
+.tactile-sticker:hover {
+  box-shadow: 8px 12px 20px rgba(15, 22, 53, 0.1) !important;
+}
+
+.stamp-sticker {
+  animation: gentleDriftStamp 6s ease-in-out infinite alternate;
+}
+.stamp-sticker:hover {
+  transform: rotate(18deg) scale(1.1) !important;
+}
+
+.compass-sticker {
+  animation: gentleDriftCompass 8s ease-in-out infinite alternate;
+}
+.compass-sticker:hover {
+  transform: rotate(-15deg) scale(1.08) !important;
+}
+
+.note-sticker {
+  animation: gentleDriftNote 7s ease-in-out infinite alternate;
+}
+.note-sticker:hover {
+  transform: rotate(2deg) scale(1.06) !important;
+}
+
+@keyframes gentleDriftStamp {
+  0% { transform: rotate(12deg) translateY(0px); }
+  100% { transform: rotate(14deg) translateY(-8px); }
+}
+
+@keyframes gentleDriftCompass {
+  0% { transform: rotate(-8deg) translateY(0px) translateX(0px); }
+  100% { transform: rotate(-6deg) translateY(-10px) translateX(5px); }
+}
+
+@keyframes gentleDriftNote {
+  0% { transform: rotate(-4deg) translateY(0px); }
+  100% { transform: rotate(-2deg) translateY(-6px); }
+}
+
+@media (max-width: 1200px) {
+  .compass-sticker {
+    left: -40px;
+    width: 140px;
+  }
+  .note-sticker {
+    right: -20px;
+    width: 180px;
+    font-size: 0.75rem;
+  }
+  .stamp-sticker {
+    width: 100px;
+  }
+}
+
+@media (max-width: 992px) {
+  .tactile-sticker {
+    display: none !important; /* Hide stickers on tablets/mobile to avoid layout overlaps and keep interface clean */
+  }
+}
+

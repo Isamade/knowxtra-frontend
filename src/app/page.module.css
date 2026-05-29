@@ -1,0 +1,549 @@
+.hero {
+  position: relative;
+  padding: var(--spacing-md) 0 var(--spacing-lg);
+  background: transparent;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .heroGrid {
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--spacing-lg);
+  }
+}
+
+.heroContent {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+  margin-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 2px;
+}
+
+.heroTitle {
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  line-height: 1.15;
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-heading);
+  letter-spacing: -1.5px;
+  font-family: var(--font-serif);
+}
+
+.rollWrapper {
+  display: inline-block;
+  position: relative;
+  height: 1.2em;
+  vertical-align: bottom;
+  overflow: hidden;
+  width: 100%;
+}
+
+.heroDivider {
+  width: 100%;
+  border: none;
+  border-top: 4px double var(--border-color);
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+}
+
+.heroSubtitle {
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  color: var(--text-main);
+  margin-bottom: var(--spacing-md);
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: justify;
+}
+
+.heroButtons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.visionBtn:hover {
+  background-color: rgba(17, 17, 17, 0.05);
+}
+
+/* Framed Newspaper Engraving styles */
+.heroVisual {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: var(--spacing-md);
+}
+
+@media (min-width: 1024px) {
+  .heroVisual {
+    margin-top: 0;
+  }
+}
+
+.engravingFrame {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  padding: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.02);
+  width: 100%;
+  max-width: 480px;
+}
+
+.retroImage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  mix-blend-mode: multiply; /* Perfectly prints onto paper background! */
+  opacity: 0.9;
+  filter: contrast(1.02) sepia(0.08);
+  border: 1px solid var(--border-color);
+}
+
+.engravingCaption {
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin-top: 10px;
+  text-align: left;
+  border-top: 1px solid var(--border-color);
+  padding-top: 8px;
+}
+
+.engravingCaption span {
+  font-weight: 700;
+  color: var(--text-heading);
+  font-style: normal;
+}
+
+.glassCard {
+  background: rgba(243, 237, 227, 0.9); /* Slightly darker/aged newsprint card background */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 22, 53, 0.16); /* Delicate brand ink border */
+  box-shadow: 4px 4px 0px rgba(15, 22, 53, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  padding: var(--spacing-lg);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.glassCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 6px 6px 0px rgba(15, 22, 53, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: rgba(239, 232, 220, 0.94); /* Slightly deeper/aged tone on hover */
+  border-color: rgba(15, 22, 53, 0.25);
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding-bottom: var(--spacing-xl);
+}
+
+@media (min-width: 768px) {
+  .bentoGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bentoGrid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+  }
+}
+
+.bentoContent {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-start;
+  position: relative;
+  z-index: 2;
+  gap: 1.5rem;
+}
+
+.bentoIconWrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.bentoIcon {
+  color: var(--primary-navy);
+}
+
+.bentoTitle {
+  font-size: 1.5rem;
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-heading);
+}
+
+.bentoDesc {
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.videoSection {
+  margin: var(--spacing-xl) 0;
+  border-radius: 32px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #000;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+}
+
+.videoElement {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+.videoOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.8), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  color: white;
+  padding: var(--spacing-md);
+}
+
+.videoTitle {
+  font-size: clamp(1.5rem, 3.5vw, 3rem);
+  font-family: var(--font-serif);
+  margin-bottom: var(--spacing-sm);
+  color: white;
+}
+
+/* Premium Codex Tab Grid Styles (Plateau Integration) */
+.codexGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  margin-top: var(--spacing-xl);
+  padding-bottom: var(--spacing-xl);
+}
+
+@media (min-width: 992px) {
+  .codexGrid {
+    grid-template-columns: 360px 1fr;
+    align-items: start;
+  }
+}
+
+.codexNav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.codexTabBtn {
+  background: rgba(243, 237, 227, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 22, 53, 0.08);
+  border-radius: 24px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 4px 4px 0px rgba(15, 22, 53, 0.02);
+  width: 100%;
+  outline: none;
+}
+
+.codexTabBtn:hover {
+  transform: translateX(6px);
+  background: rgba(239, 232, 220, 0.7);
+  border-color: rgba(15, 22, 53, 0.15);
+}
+
+.activeTab {
+  background: rgba(243, 237, 227, 0.95) !important;
+  border-color: var(--accent-gold) !important;
+  box-shadow: 6px 6px 0px rgba(15, 22, 53, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  transform: translateX(12px);
+}
+
+.tabBtnContent {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.tabIconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-navy);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.activeTab .tabIconWrapper {
+  background: var(--primary-navy);
+  color: white;
+}
+
+.codexDisplay {
+  width: 100%;
+}
+
+.codexCard {
+  background: rgba(243, 237, 227, 0.9); /* Vintage newsprint/parchment card tone */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 22, 53, 0.16); /* Fine ink line border */
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0px rgba(15, 22, 53, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.codexCard:hover {
+  background: rgba(239, 232, 220, 0.94); /* Aged pulp paper shifts to slightly deeper tone on hover */
+  border-color: rgba(15, 22, 53, 0.25);
+  box-shadow: 6px 6px 0px rgba(15, 22, 53, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+@media (min-width: 768px) {
+  .codexCard {
+    grid-template-columns: 340px 1fr;
+    min-height: 500px;
+  }
+}
+
+.codexCardImageWrapper {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .codexCardImageWrapper {
+    height: 100%;
+  }
+}
+
+.codexCardImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.codexCard:hover .codexCardImage {
+  transform: scale(1.04);
+}
+
+.codexCardImageOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.3), transparent);
+}
+
+.codexCardBody {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .codexCardBody {
+    padding: 3.5rem;
+  }
+}
+
+@keyframes spinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.astrolabeEmblemWrapper {
+  width: 280px;
+  height: 280px;
+  margin-bottom: var(--spacing-md);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  filter: drop-shadow(0 10px 20px rgba(15, 22, 53, 0.06)); /* Casts a drop-shadow of the ink lines themselves! */
+}
+
+.astrolabeEmblem {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: spinSlow 120s linear infinite;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .astrolabeEmblemWrapper {
+    width: 180px;
+    height: 180px;
+    margin-bottom: var(--spacing-sm);
+  }
+}
+
+.heroCentered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 840px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+  padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-lg);
+  
+  /* Freestanding library pedestal frame: integrates with the Alexandria columns and archways */
+  border: 3px double var(--border-color);
+  background: rgba(248, 243, 231, 0.90);
+  backdrop-filter: blur(8px);
+  box-shadow: 
+    0 20px 40px rgba(15, 22, 53, 0.08), 
+    inset 1px 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .heroCentered {
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    padding: var(--spacing-md) 0 var(--spacing-lg);
+  }
+}
+
+.heroTitleCentered {
+  font-size: clamp(2.3rem, 5vw, 4.4rem);
+  line-height: 1.1;
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-heading);
+  letter-spacing: -2px;
+  font-family: var(--font-serif);
+  
+  /* Chiseled letterpress engraving text effect */
+  text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.9), -0.5px -0.5px 0px rgba(15, 22, 53, 0.22);
+}
+
+.rollWrapperCentered {
+  display: inline-block;
+  position: relative;
+  height: 1.25em;
+  vertical-align: bottom;
+  overflow: hidden;
+  width: 100%;
+}
+
+.heroDividerCentered {
+  width: 80%;
+  max-width: 600px;
+  border: none;
+  border-top: 4px double var(--border-color);
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+}
+
+.heroSubtitleCentered {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  color: var(--text-main);
+  margin-bottom: var(--spacing-lg);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: center;
+  max-width: 780px;
+}
+
+.heroSubtitleCentered::first-letter {
+  font-family: var(--font-serif);
+  float: none;
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+  font-weight: inherit;
+  color: inherit;
+  text-shadow: none;
+}
+
+.heroButtonsCentered {
+  display: flex;
+  gap: 1.2rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Background elements are modularly defined inside DigitalSpaceBackground.module.css */
+
+.cursorTrail {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease-out, opacity 0.3s ease;
+  z-index: 9999;
+  box-shadow: 0 0 10px rgba(224, 58, 62, 0.3), inset 0 0 4px rgba(224, 58, 62, 0.15);
+}
+
+@media (max-width: 768px) {
+  .cursorTrail {
+    display: none; /* Hide custom cursor on mobile touch screens */
+  }
+}
+
