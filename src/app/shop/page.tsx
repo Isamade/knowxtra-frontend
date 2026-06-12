@@ -1,13 +1,33 @@
 "use client";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { API_BASE_URL } from "../../config";
+
+const DEFAULT_PRODUCTS = [
+  { id: 1, title: "Leadership Journal Vol. 1", price: "₦49,900", img: "/images/leadership_journal.png" },
+  { id: 2, title: "Corporate Strategy Guide", price: "₦59,900", img: "/images/strategy_guide.png" },
+  { id: 3, title: "Capacity Masterclass Access", price: "₦199,000", img: "/images/masterclass_flyer.png" }
+];
 
 export default function ShopPage() {
-  const products = [
-    { id: 1, title: "Leadership Journal Vol. 1", price: "₦49,900", img: "/images/leadership_journal.png" },
-    { id: 2, title: "Corporate Strategy Guide", price: "₦59,900", img: "/images/strategy_guide.png" },
-    { id: 3, title: "Capacity Masterclass Access", price: "₦199,000", img: "/images/masterclass_flyer.png" }
-  ];
+  const [products, setProducts] = useState(DEFAULT_PRODUCTS);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/products`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch products");
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setProducts(data);
+        }
+      })
+      .catch((err) => {
+        console.warn("Using fallback products data due to backend connectivity error:", err);
+      });
+  }, []);
 
   return (
     <div className="container" style={{ paddingTop: 'calc(var(--spacing-xl) + 40px)', paddingBottom: 'var(--spacing-xl)' }}>

@@ -3,9 +3,103 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Calendar as CalendarIcon, Clock, MapPin, Users, ArrowRight } from "lucide-react";
+import { API_BASE_URL } from "../../config";
+
+interface Event {
+  id: number;
+  date: string;
+  month: string;
+  day: string;
+  year: string;
+  title: string;
+  location: string;
+  time: string;
+  img: string;
+  category: string;
+  price: string;
+  excerpt: string;
+  seatsTotal: number;
+  seatsLeft: number;
+  attendees: string[];
+  attendeeCount: number;
+  external_url?: string;
+}
+
+const DEFAULT_EVENTS: Event[] = [
+  {
+    id: 1,
+    date: "OCT 24",
+    month: "OCT",
+    day: "24",
+    year: "2026",
+    title: "Global Leadership Summit",
+    location: "Eko Hotels & Suites, Victoria Island, Lagos, NG",
+    time: "09:00 AM WAT",
+    img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+    category: "Leadership",
+    price: "₦25,000",
+    excerpt: "The flagship capacity development summit of the year. Join top-notch global executives, governmental heads, and business leaders as we outline strategic institutional guidelines to meet modern global benchmarks.",
+    seatsTotal: 50,
+    seatsLeft: 12,
+    attendees: [
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&h=80&q=80"
+    ],
+    attendeeCount: 148
+  },
+  {
+    id: 2,
+    date: "NOV 12",
+    month: "NOV",
+    day: "12",
+    year: "2026",
+    title: "Capacity Seminar",
+    location: "Transcorp Hilton, Abuja, NG",
+    time: "10:30 AM WAT",
+    img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4",
+    category: "Capacity Development",
+    price: "Free Access",
+    excerpt: "An intensive seminar designed to deliver advanced organizational restructuring models, modern digital curriculum resources, and progressive leadership capacity building.",
+    seatsTotal: 100,
+    seatsLeft: 24,
+    attendees: [
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=80&h=80&q=80"
+    ],
+    attendeeCount: 312
+  },
+  {
+    id: 3,
+    date: "DEC 05",
+    month: "DEC",
+    day: "05",
+    year: "2026",
+    title: "Executive Workshop",
+    location: "Movenpick Ambassador Hotel, Accra, GH",
+    time: "02:00 PM GMT",
+    img: "https://images.unsplash.com/photo-1531482615713-2afd69097998",
+    category: "Executive Masterclass",
+    price: "₦50,000",
+    excerpt: "Hands-on intensive masterclass tailored specifically for decision-makers in governance and executive corporate levels. Focuses on change management, modern governance models, and progressive structural pipelines.",
+    seatsTotal: 30,
+    seatsLeft: 8,
+    attendees: [
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&h=80&q=80",
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=80&h=80&q=80"
+    ],
+    attendeeCount: 88
+  }
+];
 
 export default function EventsPage() {
   const [isMobile, setIsMobile] = useState(false);
+  const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 768px)");
@@ -15,77 +109,16 @@ export default function EventsPage() {
     return () => media.removeEventListener("change", listener);
   }, []);
 
-  const events = [
-    {
-      id: 1,
-      date: "OCT 24",
-      month: "OCT",
-      day: "24",
-      year: "2026",
-      title: "Global Leadership Summit",
-      location: "Eko Hotels & Suites, Victoria Island, Lagos, NG",
-      time: "09:00 AM WAT",
-      img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
-      category: "Leadership",
-      price: "₦25,000",
-      excerpt: "The flagship capacity development summit of the year. Join top-notch global executives, governmental heads, and business leaders as we outline strategic institutional guidelines to meet modern global benchmarks.",
-      seatsTotal: 50,
-      seatsLeft: 12,
-      attendees: [
-        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&h=80&q=80"
-      ],
-      attendeeCount: 148
-    },
-    {
-      id: 2,
-      date: "NOV 12",
-      month: "NOV",
-      day: "12",
-      year: "2026",
-      title: "Capacity Seminar",
-      location: "Transcorp Hilton, Abuja, NG",
-      time: "10:30 AM WAT",
-      img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4",
-      category: "Capacity Development",
-      price: "Free Access",
-      excerpt: "An intensive seminar designed to deliver advanced organizational restructuring models, modern digital curriculum resources, and progressive leadership capacity building.",
-      seatsTotal: 100,
-      seatsLeft: 24,
-      attendees: [
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=80&h=80&q=80"
-      ],
-      attendeeCount: 312
-    },
-    {
-      id: 3,
-      date: "DEC 05",
-      month: "DEC",
-      day: "05",
-      year: "2026",
-      title: "Executive Workshop",
-      location: "Movenpick Ambassador Hotel, Accra, GH",
-      time: "02:00 PM GMT",
-      img: "https://images.unsplash.com/photo-1531482615713-2afd69097998",
-      category: "Executive Masterclass",
-      price: "₦50,000",
-      excerpt: "Hands-on intensive masterclass tailored specifically for decision-makers in governance and executive corporate levels. Focuses on change management, modern governance models, and progressive structural pipelines.",
-      seatsTotal: 30,
-      seatsLeft: 8,
-      attendees: [
-        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&h=80&q=80",
-        "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=80&h=80&q=80"
-      ],
-      attendeeCount: 88
-    }
-  ];
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/events`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setEvents(data);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch events from backend, using fallback mock data:", err));
+  }, []);
 
   return (
     <div className="container" style={{ paddingTop: 'calc(var(--spacing-xl) + 40px)', paddingBottom: 'var(--spacing-xl)' }}>

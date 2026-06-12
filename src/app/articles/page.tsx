@@ -1,14 +1,38 @@
 "use client";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { API_BASE_URL } from "../../config";
+
+interface Article {
+  id: number;
+  category: string;
+  title: string;
+  author: string;
+  excerpt: string;
+  img: string;
+}
+
+const DEFAULT_ARTICLES: Article[] = [
+  { id: 1, category: "Leadership", title: "The Future of Corporate Capacity", author: "Dr. Chidi Nnamdi", excerpt: "A deep dive into how AI and modern learning are reshaping corporate structures across Africa.", img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87" },
+  { id: 2, category: "Governance", title: "Effective Systems for Progressive Leadership", author: "Prof. Folake Alao", excerpt: "Bridging the gap between citizens and administrators to build lasting intellectual infrastructure.", img: "https://images.unsplash.com/photo-1573164713988-8665fc963095" },
+  { id: 3, category: "Capacity", title: "Fostering Innovation in Nigerian Institutions", author: "Engr. Tunde Bakare", excerpt: "Critical analysis of building technological frameworks to meet global engineering standards.", img: "https://images.unsplash.com/photo-1531482615713-2afd69097998" },
+  { id: 4, category: "Education", title: "Modern Curation & Digital Library Systems", author: "Mrs. Amara Okafor", excerpt: "Exploring the evolution of resource management, digital curation, and modern libraries.", img: "https://images.unsplash.com/photo-1507842217343-583bb7270b66" }
+];
 
 export default function ArticlesPage() {
-  const articles = [
-    { id: 1, category: "Leadership", title: "The Future of Corporate Capacity", author: "Dr. Chidi Nnamdi", excerpt: "A deep dive into how AI and modern learning are reshaping corporate structures across Africa.", img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87" },
-    { id: 2, category: "Governance", title: "Effective Systems for Progressive Leadership", author: "Prof. Folake Alao", excerpt: "Bridging the gap between citizens and administrators to build lasting intellectual infrastructure.", img: "https://images.unsplash.com/photo-1573164713988-8665fc963095" },
-    { id: 3, category: "Capacity", title: "Fostering Innovation in Nigerian Institutions", author: "Engr. Tunde Bakare", excerpt: "Critical analysis of building technological frameworks to meet global engineering standards.", img: "https://images.unsplash.com/photo-1531482615713-2afd69097998" },
-    { id: 4, category: "Education", title: "Modern Curation & Digital Library Systems", author: "Mrs. Amara Okafor", excerpt: "Exploring the evolution of resource management, digital curation, and modern libraries.", img: "https://images.unsplash.com/photo-1507842217343-583bb7270b66" }
-  ];
+  const [articles, setArticles] = useState<Article[]>(DEFAULT_ARTICLES);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/articles`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setArticles(data);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch articles from backend, using fallback mock data:", err));
+  }, []);
 
   return (
     <div className="container" style={{ paddingTop: 'calc(var(--spacing-xl) + 40px)', paddingBottom: 'var(--spacing-xl)' }}>

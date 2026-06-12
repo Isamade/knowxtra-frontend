@@ -4,6 +4,52 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ArrowLeft, Calendar, MapPin, Award, CheckCircle, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../../config";
+
+interface EventDetail {
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  img: string;
+  cost: string;
+  desc: string;
+  highlights: string[];
+  external_url?: string;
+}
+
+const DEFAULT_EVENTS_DATA: Record<string, EventDetail> = {
+  "1": {
+    title: "Global Leadership Summit",
+    date: "October 24, 2026",
+    time: "09:00 AM WAT",
+    location: "Eko Hotels & Suites, Victoria Island, Lagos, NG",
+    img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
+    cost: "₦25,000",
+    desc: "The flagship capacity development summit of the year. Join top-notch global executives, governmental heads, and business leaders as we outline strategic institutional guidelines to meet modern global benchmarks.",
+    highlights: ["Executive Networking session", "Keynote speech by Global Capacity Experts", "Panel discussions on African integration", "Interactive Masterclass workshops"]
+  },
+  "2": {
+    title: "Capacity Seminar",
+    date: "November 12, 2026",
+    time: "10:30 AM WAT",
+    location: "Transcorp Hilton, Abuja, NG",
+    img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4",
+    cost: "Free (Registration Required)",
+    desc: "An intensive seminar designed to deliver advanced organizational restructuring models, modern digital curriculum resources, and progressive leadership capacity building.",
+    highlights: ["Strategic corporate capacity blueprints", "Digital repository development guides", "Workplace performance optimization", "Certificate of participation"]
+  },
+  "3": {
+    title: "Executive Workshop",
+    date: "December 05, 2026",
+    time: "02:00 PM GMT",
+    location: "Movenpick Ambassador Hotel, Accra, GH",
+    img: "https://images.unsplash.com/photo-1531482615713-2afd69097998",
+    cost: "₦50,000",
+    desc: "Hands-on intensive masterclass tailored specifically for decision-makers in governance and executive corporate levels. Focuses on change management, modern governance models, and progressive structural pipelines.",
+    highlights: ["Case study analysis on modern governance", "One-on-one consulting clinic", "Peer-to-peer benchmarking tools", "Digital executive resources toolkit"]
+  }
+};
 
 export default function EventDetailPage() {
   const params = useParams();
@@ -13,6 +59,21 @@ export default function EventDetailPage() {
   const [selectedFacilitator, setSelectedFacilitator] = useState(0);
   const [currency, setCurrency] = useState("NGN");
   const [isMobile, setIsMobile] = useState(false);
+
+  const fallbackEvent = DEFAULT_EVENTS_DATA[id] || DEFAULT_EVENTS_DATA["1"];
+  const [event, setEvent] = useState<EventDetail>(fallbackEvent);
+
+  useEffect(() => {
+    if (!id) return;
+    fetch(`${API_BASE_URL}/api/events/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && !data.error) {
+          setEvent(data);
+        }
+      })
+      .catch((err) => console.warn("Failed to fetch event detail from backend, using fallback mock data:", err));
+  }, [id]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 768px)");
@@ -26,41 +87,6 @@ export default function EventDetailPage() {
     { name: "Prof. Albert K. Lar", role: "Policy & Governance Chair", rating: "4.9 ★", img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=150&h=150&q=80" },
     { name: "Dr. Sarah Alabi", role: "Executive Capacity Lead", rating: "4.8 ★", img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150&q=80" }
   ];
-
-  const eventsData: Record<string, { title: string; date: string; time: string; location: string; img: string; cost: string; desc: string; highlights: string[] }> = {
-    "1": {
-      title: "Global Leadership Summit",
-      date: "October 24, 2026",
-      time: "09:00 AM WAT",
-      location: "Eko Hotels & Suites, Victoria Island, Lagos, NG",
-      img: "https://images.unsplash.com/photo-1540575467063-178a50c2df87",
-      cost: "₦25,000",
-      desc: "The flagship capacity development summit of the year. Join top-notch global executives, governmental heads, and business leaders as we outline strategic institutional guidelines to meet modern global benchmarks.",
-      highlights: ["Executive Networking session", "Keynote speech by Global Capacity Experts", "Panel discussions on African integration", "Interactive Masterclass workshops"]
-    },
-    "2": {
-      title: "Capacity Seminar",
-      date: "November 12, 2026",
-      time: "10:30 AM WAT",
-      location: "Transcorp Hilton, Abuja, NG",
-      img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4",
-      cost: "Free (Registration Required)",
-      desc: "An intensive seminar designed to deliver advanced organizational restructuring models, modern digital curriculum resources, and progressive leadership capacity building.",
-      highlights: ["Strategic corporate capacity blueprints", "Digital repository development guides", "Workplace performance optimization", "Certificate of participation"]
-    },
-    "3": {
-      title: "Executive Workshop",
-      date: "December 05, 2026",
-      time: "02:00 PM GMT",
-      location: "Movenpick Ambassador Hotel, Accra, GH",
-      img: "https://images.unsplash.com/photo-1531482615713-2afd69097998",
-      cost: "₦50,000",
-      desc: "Hands-on intensive masterclass tailored specifically for decision-makers in governance and executive corporate levels. Focuses on change management, modern governance models, and progressive structural pipelines.",
-      highlights: ["Case study analysis on modern governance", "One-on-one consulting clinic", "Peer-to-peer benchmarking tools", "Digital executive resources toolkit"]
-    }
-  };
-
-  const event = eventsData[id] || eventsData["1"];
 
   return (
     <div className="container" style={{ paddingTop: 'calc(var(--spacing-xl) + 40px)', paddingBottom: 'var(--spacing-xl)', maxWidth: '1000px' }}>
@@ -132,28 +158,56 @@ export default function EventDetailPage() {
             <p style={{ fontSize: '1.1rem', color: 'var(--text-main)', lineHeight: 1.7, margin: 0 }}>
               Seats in each professional cohort are strictly limited to ensure standard mentorship. Register your dynamic reservation request, choose your expert facilitator, and check estimated fees inside the digital desk.
             </p>
-            <button
-              onClick={() => setDrawerOpen(true)}
-              style={{
-                marginTop: 'auto',
-                width: '100%',
-                padding: '1rem',
-                background: 'var(--primary-navy)',
-                border: 'none',
-                borderRadius: '12px',
-                color: 'white',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontFamily: 'var(--font-sans)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                transition: 'background 0.3s'
-              }}
-            >
-              Open Reservation Desk
-            </button>
+            {event.external_url ? (
+              <a
+                href={event.external_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  marginTop: 'auto',
+                  width: '100%',
+                  padding: '1rem',
+                  background: 'var(--primary-navy)',
+                  border: 'none',
+                  borderRadius: '12px',
+                  color: 'white',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  transition: 'background 0.3s',
+                  textDecoration: 'none'
+                }}
+              >
+                Register on External Site
+              </a>
+            ) : (
+              <button
+                onClick={() => setDrawerOpen(true)}
+                style={{
+                  marginTop: 'auto',
+                  width: '100%',
+                  padding: '1rem',
+                  background: 'var(--primary-navy)',
+                  border: 'none',
+                  borderRadius: '12px',
+                  color: 'white',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  transition: 'background 0.3s'
+                }}
+              >
+                Open Reservation Desk
+              </button>
+            )}
           </motion.div>
         </div>
       </div>

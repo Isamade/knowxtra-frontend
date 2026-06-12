@@ -43,6 +43,7 @@ export default function Footer() {
               <li><Link href="/articles" className={styles.link}>Articles</Link></li>
               <li><Link href="/shop" className={styles.link}>Shop</Link></li>
               <li><Link href="/help" className={styles.link}>Help / Contact</Link></li>
+              <li><Link href="/admin" className={styles.link}>Portal</Link></li>
             </ul>
           </div>
 

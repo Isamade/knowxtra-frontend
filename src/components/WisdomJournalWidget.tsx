@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, X, RefreshCw, Sparkles } from "lucide-react";
+import { API_BASE_URL } from "../config";
 
 interface Quote {
   text: string;
@@ -54,24 +55,35 @@ const QUOTES: Quote[] = [
 
 export default function WisdomJournalWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [quotes, setQuotes] = useState<Quote[]>(QUOTES);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  // Randomize initial quote index
+  // Fetch quotes from Go backend on mount, falling back to local QUOTES if offline
   useEffect(() => {
-    setCurrentIdx(Math.floor(Math.random() * QUOTES.length));
+    fetch(`${API_BASE_URL}/api/quotes`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setQuotes(data);
+          setCurrentIdx(Math.floor(Math.random() * data.length));
+        }
+      })
+      .catch((err) => {
+        console.warn("Could not fetch quotes from backend. Using local fallback mock data.", err);
+      });
   }, []);
 
   // Typewriter effect
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || quotes.length === 0) return;
     
     let active = true;
     setDisplayedText("");
     setIsTyping(true);
     
-    const text = QUOTES[currentIdx].text;
+    const text = quotes[currentIdx]?.text || "";
     let currentText = "";
     let charIndex = 0;
     let timerId: any = null;
@@ -94,14 +106,14 @@ export default function WisdomJournalWidget() {
       active = false;
       if (timerId) clearTimeout(timerId);
     };
-  }, [isOpen, currentIdx]);
+  }, [isOpen, currentIdx, quotes]);
 
   const handleNext = () => {
-    if (isTyping) return;
-    let nextIdx = Math.floor(Math.random() * QUOTES.length);
+    if (isTyping || quotes.length === 0) return;
+    let nextIdx = Math.floor(Math.random() * quotes.length);
     // Avoid immediate repeat
-    while (nextIdx === currentIdx && QUOTES.length > 1) {
-      nextIdx = Math.floor(Math.random() * QUOTES.length);
+    while (nextIdx === currentIdx && quotes.length > 1) {
+      nextIdx = Math.floor(Math.random() * quotes.length);
     }
     setCurrentIdx(nextIdx);
   };
@@ -249,10 +261,10 @@ export default function WisdomJournalWidget() {
                 {/* Author & Title Sign-off */}
                 <div style={{ textAlign: "right", borderTop: "1px solid rgba(15, 22, 53, 0.1)", paddingTop: "0.5rem", marginTop: "1rem" }}>
                   <h4 style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--primary-navy)", textTransform: "uppercase", letterSpacing: "1px" }}>
-                    — {QUOTES[currentIdx].author}
+                    — {quotes[currentIdx]?.author || ""}
                   </h4>
                   <p style={{ margin: "2px 0 0", fontSize: "0.72rem", color: "var(--accent-gold)", fontWeight: 600 }}>
-                    {QUOTES[currentIdx].title}
+                    {quotes[currentIdx]?.title || ""}
                   </p>
                 </div>
               </div>
