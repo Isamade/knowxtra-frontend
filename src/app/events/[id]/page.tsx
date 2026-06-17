@@ -137,7 +137,7 @@ export default function EventDetailPage() {
 
               <h4 style={{ fontSize: '1.25rem', marginBottom: '1rem', color: 'var(--primary-navy)' }}>Key Highlights</h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {event.highlights.map((h, i) => (
+                {(event.highlights || []).map((h, i) => (
                   <li key={i} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', fontSize: '1.05rem', color: 'var(--text-main)' }}>
                     <Award size={20} style={{ color: 'var(--accent-gold)', flexShrink: 0 }} />
                     <span>{h}</span>

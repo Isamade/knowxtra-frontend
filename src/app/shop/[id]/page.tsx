@@ -133,7 +133,7 @@ export default function ProductDetailPage() {
           <div>
             <h4 style={{ fontSize: '1.2rem', marginBottom: '0.75rem', color: 'var(--primary-navy)' }}>Specifications</h4>
             <ul style={{ paddingLeft: '1.25rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {product.specs.map((spec, i) => (
+              {(product.specs || []).map((spec, i) => (
                 <li key={i} style={{ fontSize: '1.05rem', color: 'var(--text-main)' }}>{spec}</li>
               ))}
             </ul>

@@ -116,7 +116,7 @@ export default function ArticleDetailPage() {
         className="glass-panel"
         style={{ padding: '3rem', borderRadius: '24px', display: 'flex', flexDirection: 'column', gap: '2rem' }}
       >
-        {article.content.map((paragraph, idx) => (
+        {(article.content || []).map((paragraph, idx) => (
           <p key={idx} style={{ fontSize: '1.15rem', color: 'var(--text-main)', lineHeight: 1.8 }}>
             {paragraph}
           </p>
