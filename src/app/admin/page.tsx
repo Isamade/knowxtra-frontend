@@ -2,12 +2,12 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Edit2, Trash2, LogOut, FileText, Calendar, ShoppingBag, MessageSquare, Save, X, User, Upload, Loader2, Key, Lock } from "lucide-react";
+import { Plus, Edit2, Trash2, LogOut, FileText, Calendar, ShoppingBag, MessageSquare, Save, X, User, Upload, Loader2, Key, Lock, Package } from "lucide-react";
 import { API_BASE_URL } from "../../config";
 
-type TabType = "quotes" | "articles" | "events" | "products";
+type TabType = "quotes" | "articles" | "events" | "products" | "orders";
 
-const TAB_FIELDS: Record<TabType, { key: string; label: string; type: "text" | "textarea" | "number" }[]> = {
+const TAB_FIELDS: Record<TabType, { key: string; label: string; type: "text" | "textarea" | "number" | "checkbox" }[]> = {
   quotes: [
     { key: "text", label: "Quote Text", type: "textarea" },
     { key: "author", label: "Author Name", type: "text" },
@@ -40,8 +40,10 @@ const TAB_FIELDS: Record<TabType, { key: string; label: string; type: "text" | "
     { key: "img", label: "Image URL", type: "text" },
     { key: "desc", label: "Product Description", type: "textarea" },
     { key: "specs", label: "Specifications (one item per line)", type: "textarea" },
-    { key: "external_url", label: "External Purchase Link (URL)", type: "text" }
-  ]
+    { key: "external_url", label: "External Purchase Link (URL)", type: "text" },
+    { key: "is_digital", label: "Is Digital Product (check if no shipping is needed)", type: "checkbox" }
+  ],
+  orders: []
 };
 
 export default function AdminDashboardPage() {
@@ -50,6 +52,7 @@ export default function AdminDashboardPage() {
   const [adminUser, setAdminUser] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("quotes");
   const [items, setItems] = useState<any[]>([]);
+  const [productsList, setProductsList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   
@@ -91,6 +94,18 @@ export default function AdminDashboardPage() {
     }
   }, [activeTab, authorized]);
 
+  // Prefetch products for orders lookup
+  useEffect(() => {
+    if (authorized && productsList.length === 0) {
+      fetch(`${API_BASE_URL}/api/products`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data)) setProductsList(data);
+        })
+        .catch((err) => console.error("Error prefetching products:", err));
+    }
+  }, [authorized, productsList.length]);
+
   const getHeaders = () => {
     const token = localStorage.getItem("knowxtra_admin_token");
     return {
@@ -103,7 +118,15 @@ export default function AdminDashboardPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`${API_BASE_URL}/api/${activeTab}`);
+      let url = `${API_BASE_URL}/api/${activeTab}`;
+      let init: RequestInit = {};
+
+      if (activeTab === "orders") {
+        url = `${API_BASE_URL}/api/admin/orders`;
+        init = { headers: getHeaders() };
+      }
+
+      const res = await fetch(url, init);
       if (!res.ok) throw new Error(`Failed to load ${activeTab}`);
       const data = await res.json();
       setItems(Array.isArray(data) ? data : []);
@@ -123,7 +146,7 @@ export default function AdminDashboardPage() {
   const openCreateForm = () => {
     const defaults: Record<string, any> = {};
     TAB_FIELDS[activeTab].forEach(f => {
-      defaults[f.key] = f.type === "number" ? 0 : "";
+      defaults[f.key] = f.type === "number" ? 0 : f.type === "checkbox" ? false : "";
     });
     setFormValues(defaults);
     setEditingId(null);
@@ -137,7 +160,7 @@ export default function AdminDashboardPage() {
       if (Array.isArray(val)) {
         values[f.key] = val.join("\n");
       } else {
-        values[f.key] = val !== undefined ? val : "";
+        values[f.key] = val !== undefined ? val : f.type === "checkbox" ? false : "";
       }
     });
     setFormValues(values);
@@ -253,11 +276,13 @@ export default function AdminDashboardPage() {
 
     try {
       // Process payload
-      const payload: Record<string, any> = {};
+       const payload: Record<string, any> = {};
       TAB_FIELDS[activeTab].forEach(f => {
         const val = formValues[f.key];
         if (f.type === "number") {
           payload[f.key] = Number(val);
+        } else if (f.type === "checkbox") {
+          payload[f.key] = Boolean(val);
         } else if (f.key === "content" || f.key === "highlights" || f.key === "specs") {
           payload[f.key] = String(val)
             .split("\n")
@@ -429,9 +454,9 @@ export default function AdminDashboardPage() {
 
         {/* Tab row */}
         <div style={{ display: "flex", gap: "10px", marginBottom: "30px", overflowX: "auto", paddingBottom: "5px" }}>
-          {(["quotes", "articles", "events", "products"] as TabType[]).map((tab) => {
+          {(["quotes", "articles", "events", "products", "orders"] as TabType[]).map((tab) => {
             const isActive = activeTab === tab;
-            const Icon = tab === "quotes" ? MessageSquare : tab === "articles" ? FileText : tab === "events" ? Calendar : ShoppingBag;
+            const Icon = tab === "quotes" ? MessageSquare : tab === "articles" ? FileText : tab === "events" ? Calendar : tab === "products" ? ShoppingBag : Package;
             return (
               <motion.button
                 key={tab}
@@ -473,27 +498,29 @@ export default function AdminDashboardPage() {
           }}>
             Manage {activeTab}
           </h3>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={openCreateForm}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "rgba(15, 22, 53, 0.06)",
-              color: "var(--primary-navy)",
-              border: "1px solid rgba(15, 22, 53, 0.18)",
-              borderRadius: "8px",
-              padding: "10px 18px",
-              cursor: "pointer",
-              fontSize: "0.85rem",
-              fontWeight: 600
-            }}
-          >
-            <Plus size={16} />
-            <span>ADD NEW {activeTab.slice(0, -1).toUpperCase()}</span>
-          </motion.button>
+          {activeTab !== "orders" && (
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={openCreateForm}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "rgba(15, 22, 53, 0.06)",
+                color: "var(--primary-navy)",
+                border: "1px solid rgba(15, 22, 53, 0.18)",
+                borderRadius: "8px",
+                padding: "10px 18px",
+                cursor: "pointer",
+                fontSize: "0.85rem",
+                fontWeight: 600
+              }}
+            >
+              <Plus size={16} />
+              <span>ADD NEW {activeTab.slice(0, -1).toUpperCase()}</span>
+            </motion.button>
+          )}
         </div>
 
         {/* Content list block */}
@@ -512,8 +539,10 @@ export default function AdminDashboardPage() {
             <div style={{ color: "#ff453a", textAlign: "center", padding: "40px" }}>{error}</div>
           ) : items.length === 0 ? (
             <div style={{ color: "var(--text-muted)", textAlign: "center", padding: "80px 20px" }}>
-              NO RECORDS FOUND IN COLLECTION. CLICK THE BUTTON ABOVE TO UPLOAD A NEW ONE.
+              {activeTab === "orders" ? "NO ORDERS PLACED YET." : "NO RECORDS FOUND IN COLLECTION. CLICK THE BUTTON ABOVE TO UPLOAD A NEW ONE."}
             </div>
+          ) : activeTab === "orders" ? (
+            <OrdersView items={items} products={productsList} getHeaders={getHeaders} onRefresh={fetchItems} />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px", width: "100%" }}>
               {items.map((item) => (
@@ -831,6 +860,24 @@ export default function AdminDashboardPage() {
                             fontFamily: "inherit"
                           }}
                         />
+                      ) : field.type === "checkbox" ? (
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0" }}>
+                          <input
+                            type="checkbox"
+                            id={`field-${field.key}`}
+                            checked={!!formValues[field.key]}
+                            onChange={(e) => setFormValues({ ...formValues, [field.key]: e.target.checked })}
+                            style={{
+                              width: "20px",
+                              height: "20px",
+                              cursor: "pointer",
+                              accentColor: "var(--primary-navy)"
+                            }}
+                          />
+                          <label htmlFor={`field-${field.key}`} style={{ fontSize: "0.95rem", color: "var(--text-main)", cursor: "pointer", userSelect: "none" }}>
+                            Confirm
+                          </label>
+                        </div>
                       ) : (
                         <input
                           required
@@ -1116,6 +1163,222 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+interface OrdersViewProps {
+  items: any[];
+  products: any[];
+  getHeaders: () => Record<string, string>;
+  onRefresh: () => void;
+}
+
+function OrdersView({ items, products, getHeaders, onRefresh }: OrdersViewProps) {
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const handlePaymentStatusChange = async (orderId: string, newStatus: string) => {
+    setUpdatingId(orderId);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders/${orderId}/payment-status`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({ payment_status: newStatus })
+      });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to update payment status");
+      }
+      onRefresh();
+    } catch (err: any) {
+      alert(err.message || "An error occurred");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleShippingStatusChange = async (orderId: string, newStatus: string) => {
+    setUpdatingId(orderId);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders/${orderId}/shipping-status`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({ shipping_status: newStatus })
+      });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to update shipping status");
+      }
+      onRefresh();
+    } catch (err: any) {
+      alert(err.message || "An error occurred");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const getProductTitle = (prodId: number) => {
+    const p = products.find((prod) => prod.id === prodId);
+    return p ? p.title : `Product ID: #${prodId}`;
+  };
+
+  const formatAmount = (kobo: number) => {
+    return `₦${(kobo / 100).toLocaleString()}`;
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}>
+      {items.map((order) => {
+        const isDigital = order.shipping_status === "n/a";
+        const dateStr = order.created_at ? new Date(order.created_at).toLocaleDateString("en-NG", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }) : "Unknown Date";
+
+        return (
+          <motion.div
+            key={order.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{
+              background: "rgba(255, 255, 255, 0.85)",
+              border: "1px solid rgba(15, 22, 53, 0.08)",
+              borderRadius: "12px",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.02)",
+              position: "relative"
+            }}
+          >
+            {/* Top row */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px" }}>
+              <div>
+                <span style={{ fontSize: "0.75rem", color: "var(--accent-gold)", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
+                  REF: {order.reference}
+                </span>
+                <h4 style={{ margin: "4px 0", color: "var(--primary-navy)", fontSize: "1.15rem", fontWeight: 700 }}>
+                  {getProductTitle(order.product_id)}
+                </h4>
+                <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  Quantity: <strong style={{ color: "var(--primary-navy)" }}>{order.quantity}</strong> • {dateStr}
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
+                <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--primary-navy)" }}>
+                  {formatAmount(order.amount)}
+                </span>
+                {updatingId === order.id && (
+                  <span style={{ fontSize: "0.75rem", color: "var(--accent-gold)", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <Loader2 size={12} style={{ animation: "spin 1.5s linear infinite", display: "inline-block" }} /> updating...
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <hr style={{ border: "none", borderTop: "1px solid rgba(15, 22, 53, 0.06)", margin: 0 }} />
+
+            {/* Middle Section: Customer & Delivery Info */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
+              {/* Customer Column */}
+              <div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", marginBottom: "6px" }}>
+                  Customer
+                </div>
+                <div style={{ fontSize: "0.9rem", color: "var(--text-heading)", fontWeight: 700 }}>
+                  {order.first_name} {order.last_name}
+                </div>
+                <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>{order.email}</div>
+                <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>{order.phone}</div>
+              </div>
+
+              {/* Delivery Column */}
+              <div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase", marginBottom: "6px" }}>
+                  Delivery Address
+                </div>
+                {isDigital ? (
+                  <span style={{ display: "inline-block", background: "rgba(128, 128, 128, 0.1)", color: "gray", padding: "4px 10px", borderRadius: "12px", fontSize: "0.8rem", fontWeight: 600 }}>
+                    Digital Product (No Shipping)
+                  </span>
+                ) : (
+                  <div style={{ fontSize: "0.85rem", color: "var(--text-heading)", lineHeight: "1.4" }}>
+                    {order.address}<br />
+                    {order.city}, {order.state}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <hr style={{ border: "none", borderTop: "1px solid rgba(15, 22, 53, 0.06)", margin: 0 }} />
+
+            {/* Bottom Section: Status Adjustments */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "center" }}>
+              {/* Payment Status Dropdown */}
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                  Payment Status:
+                </span>
+                <select
+                  value={order.payment_status}
+                  onChange={(e) => handlePaymentStatusChange(order.id, e.target.value)}
+                  disabled={updatingId === order.id}
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "6px",
+                    border: "1px solid rgba(15, 22, 53, 0.12)",
+                    background: order.payment_status === "paid" ? "rgba(16, 185, 129, 0.1)" : order.payment_status === "failed" ? "rgba(239, 68, 68, 0.1)" : "rgba(245, 158, 11, 0.1)",
+                    color: order.payment_status === "paid" ? "#10B981" : order.payment_status === "failed" ? "#EF4444" : "#D97706",
+                    fontWeight: 600,
+                    outline: "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </div>
+
+              {/* Shipping Status Dropdown */}
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                  Shipping Status:
+                </span>
+                <select
+                  value={order.shipping_status}
+                  onChange={(e) => handleShippingStatusChange(order.id, e.target.value)}
+                  disabled={isDigital || updatingId === order.id}
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "6px",
+                    border: "1px solid rgba(15, 22, 53, 0.12)",
+                    background: isDigital ? "rgba(128, 128, 128, 0.1)" : order.shipping_status === "delivered" ? "rgba(16, 185, 129, 0.1)" : order.shipping_status === "shipped" ? "rgba(59, 130, 246, 0.1)" : "rgba(245, 158, 11, 0.1)",
+                    color: isDigital ? "gray" : order.shipping_status === "delivered" ? "#10B981" : order.shipping_status === "shipped" ? "#3B82F6" : "#D97706",
+                    fontWeight: 600,
+                    outline: "none",
+                    cursor: isDigital ? "not-allowed" : "pointer"
+                  }}
+                >
+                  {isDigital ? (
+                    <option value="n/a">N/A</option>
+                  ) : (
+                    <>
+                      <option value="pending">Pending</option>
+                      <option value="shipped">Shipped</option>
+                      <option value="delivered">Delivered</option>
+                    </>
+                  )}
+                </select>
+              </div>
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
