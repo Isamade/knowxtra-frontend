@@ -328,7 +328,7 @@ export default function EventsPage() {
                         {/* Attendee Avatars */}
                         <div style={{ display: 'flex', alignItems: 'center' }}>
                           <div style={{ display: 'flex', alignItems: 'center' }}>
-                            {event.attendees.map((avatar, idx) => (
+                            {(event.attendees || []).map((avatar, idx) => (
                               <img 
                                 key={idx}
                                 src={avatar} 
@@ -399,7 +399,7 @@ export default function EventsPage() {
                       {/* Attendee Avatars */}
                       <div style={{ display: 'flex', alignItems: 'center', width: 'auto' }}>
                         <div style={{ display: 'flex', alignItems: 'center' }}>
-                          {event.attendees.map((avatar, idx) => (
+                          {(event.attendees || []).map((avatar, idx) => (
                             <img 
                               key={idx}
                               src={avatar} 
